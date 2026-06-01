@@ -1,0 +1,41 @@
+---
+description: GDScript 编码规范与 Godot 4 最佳实践
+globs: "**/*.{gd,tscn}"
+alwaysApply: false
+---
+
+# GDScript 规范
+
+## 基本约定
+
+- 使用 Godot 4 语法（`@export`、`@onready`、类型注解）
+- 类名 PascalCase，变量/函数 snake_case，常量 UPPER_SNAKE_CASE
+- 优先 `extends Node` 等明确基类，并添加 `class_name`（可复用时）
+
+## 节点引用
+
+```gdscript
+# ✅ 推荐
+@onready var player: CharacterBody2D = $Player
+
+# ❌ 避免在 _process 中反复 get_node
+func _process(_delta: float) -> void:
+    get_node("Player")  # 不要这样
+```
+
+## 信号与解耦
+
+- 用 `signal` 做模块间通信，避免深层节点路径耦合
+- 全局状态才用 Autoload，其余保持场景内自治
+
+## 场景组织
+
+- 每个可复用实体一个场景（玩家、敌人、道具）
+- 脚本挂在场景根节点或职责明确的子节点上
+- 场景文件放 `scenes/`，对应脚本放 `scripts/`
+
+## 性能（小项目够用即可）
+
+- 2D 游戏优先 `CharacterBody2D` / `Area2D`
+- 3D 游戏优先 `CharacterBody3D`
+- 避免在 `_process` 中做重复查找和大量实例化
